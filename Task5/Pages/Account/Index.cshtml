@@ -1,0 +1,122 @@
+@page
+@model Task5.Pages.Account.IndexModel
+@{
+    ViewData["Title"] = "Users";
+}
+
+<header>
+    <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <div class="container">
+            <span class="navbar-brand mb-0">Task5</span>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="text-muted">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
+                <a class="nav-link text-dark" asp-page="/Account/Logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<h1>Users</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="alert">@statusMessage</div>
+}
+
+<form method="post">
+    <div class="btn-toolbar mb-3" role="toolbar">
+        <div class="btn-group" role="group">
+            <button type="submit" name="action" value="block" class="btn btn-danger" disabled>Block</button>
+            <button type="submit" name="action" value="unblock" class="btn btn-outline-success"
+                    title="Unblock" data-bs-toggle="tooltip" aria-label="Unblock" disabled>
+                <i class="bi bi-unlock"></i>
+            </button>
+            <button type="submit" name="action" value="delete" class="btn btn-outline-danger"
+                    title="Delete" data-bs-toggle="tooltip" aria-label="Delete" disabled>
+                <i class="bi bi-trash"></i>
+            </button>
+            <button type="submit" name="action" value="delete_unverified" class="btn btn-outline-warning"
+                    title="Delete unverified" data-bs-toggle="tooltip" aria-label="Delete unverified" disabled>
+                <i class="bi bi-person-dash"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th style="width: 2rem;">
+                    <input type="checkbox" id="selectAll" class="form-check-input" aria-label="Select all">
+                </th>
+                <th>Name</th>
+                <th>E-mail</th>
+                <th class="text-center">Last login</th>
+                <th class="text-center">Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td>
+                        <input type="checkbox" name="selectedIds" value="@user.Id" class="form-check-input row-select" aria-label="Select user">
+                    </td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td class="text-center">@(user.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
+                    <td class="text-center">
+                        @if (user.Status == "active")
+                        {
+                            <span class="badge text-bg-success">active</span>
+                        }
+                        else if (user.Status == "blocked")
+                        {
+                            <span class="badge text-bg-danger">blocked</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">unverified</span>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const selectAll = document.getElementById("selectAll");
+            const rowSelects = Array.from(document.querySelectorAll(".row-select"));
+            const actionButtons = Array.from(document.querySelectorAll("button[name='action']"));
+
+            function updateToolbar() {
+                const selectedCount = rowSelects.filter(checkbox => checkbox.checked).length;
+                actionButtons.forEach(button => button.disabled = selectedCount === 0);
+            }
+
+            selectAll.addEventListener("change", function () {
+                rowSelects.forEach(checkbox => checkbox.checked = selectAll.checked);
+                updateToolbar();
+            });
+
+            rowSelects.forEach(checkbox => {
+                checkbox.addEventListener("change", function () {
+                    const selectedCount = rowSelects.filter(item => item.checked).length;
+                    selectAll.checked = selectedCount === rowSelects.length && rowSelects.length > 0;
+                    selectAll.indeterminate = selectedCount > 0 && selectedCount < rowSelects.length;
+                    updateToolbar();
+                });
+            });
+
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
+                new bootstrap.Tooltip(element);
+            });
+
+            updateToolbar();
+        });
+    </script>
+}

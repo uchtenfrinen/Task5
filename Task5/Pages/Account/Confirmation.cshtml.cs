@@ -40,7 +40,7 @@ public class ConfirmationModel : PageModel
         }
         if (user.Status == "unverified")
         {
-            user.Status = "verified";
+            user.Status = "active";
             user.ConfirmToken = null;
             await context.SaveChangesAsync();
             Message = "User has been verified";

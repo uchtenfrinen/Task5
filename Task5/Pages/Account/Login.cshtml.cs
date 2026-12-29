@@ -4,6 +4,10 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Task5.Data;
 using System.Linq;
+using System.Net;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Task5.Pages.Account;
 
@@ -17,7 +21,7 @@ public class LoginModel : PageModel
         this.context = context;
         this.passwordHasher = passwordHasher;
     }
-    
+    [BindProperty]
     public LoginInput LoginInput { get; set; } = new LoginInput();
     
     public void OnGet()
@@ -44,13 +48,23 @@ public class LoginModel : PageModel
             ModelState.AddModelError(string.Empty, "Incorrect email or password");
             return Page();
         }
-        if (user.Status == "Blocked")
+        if (user.Status == "blocked")
         {
             ModelState.AddModelError(string.Empty, "Account is blocked");
             return Page();
         }
         user.LastLoginAt = DateTime.UtcNow;
         await context.SaveChangesAsync();
-        return RedirectToPage("/Users/Index");
+        List<Claim> claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Name),
+            new Claim(ClaimTypes.Email, user.Email)
+        };
+        ClaimsIdentity identity = new ClaimsIdentity(claims, "ApplicationCookie");
+        ClaimsPrincipal principal = new ClaimsPrincipal(identity);
+        AuthenticationProperties authenticationProperties = new AuthenticationProperties();
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authenticationProperties);
+        return RedirectToPage("/Account/Index");
     }
 }
