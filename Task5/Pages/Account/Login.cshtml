@@ -1,19 +1,31 @@
 @page
-@model Task5.Pages.Account.Login
-
+@model Task5.Pages.Account.LoginModel
 @{
-    Layout = null;
+    ViewData["Title"] = "Login";
 }
 
-<!DOCTYPE html>
+<h1>Login</h1>
 
-<html>
-<head>
-    <title></title>
-</head>
-<body>
-<div>
-    
-</div>
-</body>
-</html>
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+
+<form method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="LoginInput.Email" class="form-label">E-mail</label>
+        <input asp-for="LoginInput.Email" class="form-control" />
+        <span asp-validation-for="LoginInput.Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="LoginInput.Password" class="form-label">Password</label>
+        <input asp-for="LoginInput.Password" type="password" class="form-control" />
+        <span asp-validation-for="LoginInput.Password" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Login</button>
+    <a asp-page="/Account/Registration" class="btn btn-link">Registration</a>
+</form>

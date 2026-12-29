@@ -50,7 +50,7 @@ public class RegistrationModel : PageModel
             return Page();
         }
         string confirmationLink =
-            $"{Request.Scheme}://{Request.Host}/Account/Confirm?token={Uri.EscapeDataString(confirmationToken)}";
+            $"{Request.Scheme}://{Request.Host}/Account/Confirmation?token={Uri.EscapeDataString(confirmationToken)}";
         logger.LogInformation($"Confirmation link: {confirmationLink}");
         TempData["Success"] = "Account successfully registered, check your email to confirm";
         return RedirectToPage("/Account/Login");
